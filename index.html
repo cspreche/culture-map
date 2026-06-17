@@ -1,0 +1,1002 @@
+<!-- ============================================================
+  Leading Across Cultures — Group Worksheet
+  Standalone HTML. Open directly, or host anywhere (GitHub Pages, Netlify,
+  Google Sites embed, your Elon page).
+
+  HOW STUDENTS REACH EACH VIEW (via the URL hash):
+    yoursite.html              -> landing (list of groups)
+    yoursite.html#group-3      -> Group 3's form (Persuading)
+
+  HOW IT WORKS:
+    Each group opens its form, works through the steps, then builds and
+    downloads a .pptx of their slides to submit (Canvas, shared drive, email).
+    Answers are stored locally on the device (localStorage) and persist
+    across refreshes. There is no server and no syncing between devices —
+    each group works on its own device and downloads its own file.
+============================================================ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Leading Across Cultures · Live Worksheet</title>
+<style>
+  :root{
+    --navy:#13323F; --teal:#1C7293; --terra:#C1440E; --gold:#E0A85E;
+    --cream:#FBF7EF; --ink:#23303A; --mute:#6B7B84; --line:#e4dccd; --green:#1f7a4d;
+    --head:Georgia,'Iowan Old Style','Palatino Linotype',serif;
+    --body:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--cream);font-family:var(--body);color:var(--ink);-webkit-text-size-adjust:100%;}
+  .wrap{max-width:840px;margin:0 auto;padding:26px 18px 60px;}
+  .topbar{background:var(--navy);color:#fff;padding:13px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  .topbar .ttl{font-family:var(--head);font-size:18px;font-weight:700;}
+  .topbar .ttl span{color:var(--gold);font-weight:400;font-size:13px;font-style:italic;}
+  h1.page{font-family:var(--head);font-size:30px;margin:0 0 4px;color:var(--navy);}
+  p.lede{color:var(--mute);font-size:14.5px;margin:0 0 20px;}
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--terra);font-weight:700;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(19,50,63,.06);margin-top:12px;}
+  .label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);}
+  .label.teal{color:var(--teal);}
+  .hint{color:var(--mute);font-size:13px;margin:6px 0 0;line-height:1.45;}
+  textarea,input{width:100%;border:1px solid #d9d0bf;border-radius:8px;padding:10px 12px;font-size:15px;font-family:var(--body);color:var(--ink);background:var(--cream);box-sizing:border-box;line-height:1.5;margin-top:8px;resize:vertical;}
+  textarea:focus,input:focus{outline:2px solid var(--teal);outline-offset:0;background:#fff;}
+  button{font-family:var(--body);cursor:pointer;border:none;}
+  .btn{background:var(--terra);color:#fff;border-radius:9px;padding:12px 20px;font-size:15px;font-weight:700;letter-spacing:.02em;}
+  .btn:disabled{background:#c9bfae;cursor:not-allowed;}
+  .btn.teal{background:var(--teal);}
+  .btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal);}
+  .btn.gold{background:var(--gold);color:var(--navy);}
+  .btn.sm{padding:8px 14px;font-size:13px;}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  @media(max-width:620px){.grid2,.grid3{grid-template-columns:1fr;}}
+  .syncline{font-size:12px;color:var(--teal);font-weight:600;}
+  .stepbar{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap;}
+  .step{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;background:#efe9dd;color:var(--mute);}
+  .step.cur{background:var(--teal);color:#fff;}
+  .step.done{background:#dfeaed;color:var(--teal);}
+  .scale{display:flex;align-items:center;gap:12px;margin:8px 0;}
+  .scale label{width:96px;font-size:13px;font-weight:700;}
+  .scale input[type=range]{flex:1;}
+  .poles{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px;}
+  .fg-tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--terra);}
+  .fg-scene{font-size:13.5px;line-height:1.45;color:var(--ink);margin-top:6px;}
+  .fg-table{width:100%;border-collapse:collapse;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .fg-table th{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:11px 12px;background:#f4eee2;border-bottom:1px solid var(--line);vertical-align:bottom;}
+  .fg-table th.fg-moment{color:var(--ink);}
+  .fg-table td{padding:12px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);vertical-align:top;}
+  .fg-table td:first-child{border-left:none;}
+  .fg-table tr:last-child td{border-bottom:none;}
+  .fg-table td.fg-moment{width:26%;background:#faf6ee;}
+  .fg-table textarea.fg-ta{margin-top:0;font-size:13.5px;}
+  .fg-cap{font-size:12.5px;font-style:italic;color:var(--mute);line-height:1.5;margin:10px 4px 0;}
+  .fg-pills{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;}
+  .fg-pill{font-size:13px;padding:7px 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--cream);color:var(--ink);font-weight:600;}
+  .fg-pill.on{border-color:var(--teal);background:#dfeaed;color:var(--teal);}
+  @media(max-width:720px){
+    .fg-table,.fg-table tbody,.fg-table tr,.fg-table td{display:block;width:auto;}
+    .fg-table thead{display:none;}
+    .fg-table tr{border-bottom:2px solid var(--terra);}
+    .fg-table tr:last-child{border-bottom:none;}
+    .fg-table td{border-left:none;}
+    .fg-table td.fg-moment{width:auto;}
+    .fg-table td.fg-cell::before{content:attr(data-th);display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:6px;}
+  }
+  .msgcard{background:var(--navy);color:#fff;border-radius:12px;padding:18px 20px;margin-top:12px;}
+  .msgcard .q{font-family:var(--head);font-style:italic;font-size:18px;line-height:1.4;margin:10px 0 0;color:#fff;}
+  .ctx{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:12px;}
+  .ctx.vn{border-left:4px solid var(--terra);}
+  .ctx.hk{border-left:4px solid var(--gold);}
+  .ctx .lab{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+  .ctx.vn .lab{color:var(--terra);} .ctx.hk .lab{color:#b7841f;}
+  .ctx p{margin:6px 0 0;font-size:14px;line-height:1.5;}
+  .editline{font-size:11px;color:var(--mute);margin-top:3px;}
+  /* deck */
+  .deckwrap{background:#0f2530;min-height:100vh;padding:20px 16px;}
+  .slide{background:var(--navy);border-radius:14px;padding:34px 40px;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.3);min-height:430px;}
+  .slide h2{font-family:var(--head);font-size:38px;margin:6px 0 2px;font-weight:700;}
+  .slide .kick{font-size:12px;letter-spacing:.18em;color:var(--gold);font-weight:700;text-transform:uppercase;}
+  .slide .poles2{font-family:var(--head);font-style:italic;color:#cdd8d4;font-size:17px;}
+  .slideblk .l{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;}
+  .slideblk .b{margin-top:6px;font-size:14px;line-height:1.45;color:#eaf1f0;white-space:pre-line;}
+  .pending{color:#7d98a3;font-style:italic;}
+  .hidden{display:none;}
+  a.plain{color:var(--teal);text-decoration:none;font-weight:700;}
+  .incomplete-hint{font-size:12.5px;color:var(--mute);font-style:italic;align-self:center;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="ttl">Leading Across Cultures <span>· group worksheet</span></div>
+</div>
+<div id="app" class="wrap"></div>
+
+
+<!-- dimension content -->
+<script>
+/* eight dimensions — teaching approximations, not measured data */
+const DIMENSIONS = [
+  {n:1,key:"communicating",name:"Communicating",left:"Low-context",right:"High-context",us:14,vn:86,hk:70,
+   schema:"communicating",
+   watchlist:{label:"Watch-list · reading what isn't said",
+     intro:"Three moments you could meet in Vietnam. For each, fill in what we'd assume as low-context visitors, and what it might really mean there.",
+     note:"Keep each answer to 10 words or fewer \u2014 these go straight onto your slide.",
+     signals:[
+       "You pitch an idea. A warm, instant \u201cyes, of course!\u201d \u2014 but no one follows up afterward.",
+       "You ask the room, \u201cdoes anyone disagree?\u201d No one says a word.",
+       "Days one and two were lots of team-building \u2014 long lunches, getting to know each other. By day three they're keeping lunches quick so we can keep working, the meetings start right on time, and we're moving fast through the agenda. Feels like we've finally hit our stride."
+     ],
+     assumePh:"We'd assume\u2026",
+     meanPh:"It might mean\u2026",
+     picks:["The warm yes","The silent room","The cooling"],
+     hkLabel:"One more \u00b7 Vietnam and Hong Kong aren't the same",
+     hkPrompt:"Both are high-context, but Hong Kong's faster commercial culture tends to signal concerns a bit more openly. Revisit one scenario above. Would you read it differently if you were in Hong Kong?",
+     hkWhyPh:"In Hong Kong, I'd read this one differently because\u2026"},
+   sample:{definition:"How much meaning lives in the explicit words versus the surrounding context.",defLow:"Low-context cultures state things plainly and directly. The message is in the words themselves: say what you mean, mean what you say, and don't expect people to read between the lines.",defHigh:"High-context cultures carry much of the meaning in tone, relationship, setting, and what is left unsaid. The words are only part of the message; the rest lives in the context around them.",
+     w0_a:"They're committed; the deal is on.",
+     w0_b:"Polite enthusiasm, not a real yes.",
+     w1_a:"Everyone's on board with the plan.",
+     w1_b:"No one will object to your face.",
+     w2_a:"We've earned their trust; now we're partners.",
+     w2_b:"Something cooled, and no one will say so.",
+     hkPick:"The warm yes",
+     hkWhy:"In Hong Kong we'd expect a bit more of a real answer \u2014 a follow-up or a caveat \u2014 since the faster commercial culture makes a hollow yes slightly less likely."}},
+  {n:2,key:"evaluating",name:"Evaluating",left:"Direct negative feedback",right:"Indirect negative feedback",us:28,vn:84,hk:72,
+   schema:"standard",
+   scenario:{label:"Scenario · giving feedback in Hanoi",
+     prompt:"Your group has lunch at a small family-run restaurant in Hanoi's Old Quarter. After the meal, the owner comes to your table and asks, warmly, how you enjoyed the food. You didn't enjoy it — the bún chả was too salty, and the chả cá came out overcooked and dry. The owner is clearly proud of the meal and watching your face. How do you communicate this honestly without causing them to lose face?",
+     placeholder:"To the owner, I would say…"},
+   sample:{definition:"How bluntly a culture delivers negative feedback — from frank, explicit criticism to gentle, implied, heavily-softened suggestions.",defLeft:"Direct cultures give candid, explicit criticism. Clear feedback is seen as helpful and respectful of someone's time, and disagreeing with the work isn't taken as an attack on the person.",defRight:"Indirect cultures soften criticism heavily and often give it privately, wrapped in praise or implied rather than stated. Blunt feedback, especially in front of others, can cause serious loss of face — so “a couple of small things” may signal a real problem.",misreadUs:"Our directness can sound brutally blunt or harsh, especially if we critique someone in front of the group. What we mean as helpful candor can read as disrespect or causing loss of face.",misreadThem:"We may take softened feedback literally — hearing “a couple of small things” as minor tweaks and missing that a major rework is expected. We can read heavily-wrapped criticism as everything being fine.",bestPractice:"Lead with warm, genuine thanks and something true you did enjoy — the welcome, the fresh herbs, the setting. Praise generously and keep any critique gentle, indirect, and never blunt in front of others: “everything was lovely, thank you so much.” Save honest specifics for a private review or a quiet word, not the owner's proud face at the table."}},
+  {n:3,key:"persuading",name:"Persuading",left:"Specific thinking",right:"Holistic thinking",us:15,vn:82,hk:55,
+   schema:"standard",
+   note:{label:"Good to know · a second layer",
+     text:"Cultures on the specific-thinking end divide again by how they build an argument: applications-first (start with concrete examples and results, then generalize — the US leans this way) versus principles-first (start with the underlying theory or “why,” then move to examples — much of continental Europe leans this way). Holistic-thinking cultures sit outside that split: the question isn't where you start the chain, it's whether you isolate the problem into a chain at all.",
+     linkUrl:"https://erinmeyer.com/are-you-a-holistic-or-specific-thinker-it-may-depend-on-where-you-come-from/",
+     linkText:"Erin Meyer — “Are You a Holistic or Specific Thinker?”"},
+   scenario3:{label:"Scenario · always late in Hanoi traffic",
+     prompt:"Your group of fifteen keeps arriving late to site visits because getting across Hanoi takes longer and is far less predictable than you expected. Your group sits down to figure out what to do about it.",
+     q1label:"Questions a specific thinker (US) would ask",
+     q1ph:"Zoom in. What would you ask to solve the lateness today?",
+     q1tph:"A specific thinker would ask…",
+     q2label:"Questions a holistic thinker (Vietnam / Hong Kong) would ask",
+     q2ph:"Zoom out. What wider factors and effects might they bring in?",
+     q2tph:"A holistic thinker would ask…",
+     q3label:"How would each side view the other's questions?",
+     q3ph:"What might each side find frustrating or off-base about the other's approach?",
+     q3tph:"Each side might view the other as…"},
+   sample:{definition:"How people build a convincing argument — by isolating one problem and reasoning about it in steps (specific), or by showing how the whole picture and its parts connect (holistic).",defLeft:"Specific-thinking cultures zoom in. They isolate the issue, break the argument into clear components, and reason about that one thing — like asking “what's wrong with this test score?” and fixing the studying.",defRight:"Holistic-thinking cultures, including Vietnam, zoom out. They resist isolating the issue, seeing it as part of a larger web of relationships and context — like asking “what's going on in this kid's whole week that the test score is showing us?” The case is made by connecting the parts, not narrowing to one.",misreadUs:"What time should we leave to be safe? Should we book a private bus instead of splitting into Grabs? Which route is fastest? How much buffer do we build into the schedule?",misreadThem:"What's actually causing this — the routes, the time of day, how our hosts plan travel, how a group of fifteen moves, what else is happening in the city that week? How is the lateness affecting our hosts and the people waiting for us? And is being late even the real problem, or is our packed, rigid schedule the thing that needs to give?",bestPractice:"We might see their wider questions as overthinking a simple logistics fix. They might see our “just leave earlier” as patching a symptom — solving the easy-to-measure part while ignoring the relationships, the city, and whether the schedule itself is the real issue."}},
+  {n:4,key:"leading",name:"Leading",left:"Egalitarian",right:"Hierarchical",us:30,vn:85,hk:68,
+   schema:"standard",
+   decode:{label:"Decode the signals",
+     intro:"As a visitor, hierarchy is something you mostly read, not perform. Your job on the ground is to notice rank and avoid importing flat, casual habits that read as disrespect.",
+     q1label:"Signals that someone is senior — and is being treated as senior",
+     q1ph:"Think about what you'd watch and listen for in a room.",
+     q1tph:"On the ground, look for…",
+     q2label:"Our habits to catch — and what we'll do instead",
+     q2ph:"Where might our everyday classroom or workplace style misfire, and how will we adjust?",
+     q2tph:"We'll watch for and adjust…"},
+   sample:{definition:"How much deference and respect is shown to authority — from flat, egalitarian structures to steep, hierarchical ones where status and the chain of command matter.",defLeft:"Egalitarian cultures keep power distance low: challenging the boss, speaking up, and even skipping levels can be acceptable and valued as initiative. Title matters less than the idea.",defRight:"Hierarchical cultures, including Vietnam, give status and seniority real weight. Openly contradicting a senior person or going around them is risky and can cause loss of face; input is expected to route through the proper chain.",misreadUs:"Watch for who enters the room and is greeted first, who is served and seated where, the titles people use, who speaks freely and who waits to be invited, and the body language of deference toward the senior person.",bestPractice:"We default to first names, jumping in to add ideas, casual familiarity with senior people, and going straight to the top. Instead, we'll follow our hosts' lead on greetings and seating, use titles until invited otherwise, wait to be brought into the conversation, and route questions through the people hosting us."}},
+  {n:5,key:"deciding",name:"Deciding",left:"Consensual",right:"Top-down",us:40,vn:74,hk:70,
+   schema:"standard",
+   scenario3:{label:"Scenario · two emails about a skipped stop",
+     prompt:"Your group had a market stop on the itinerary, but your Vietnamese host has decided to skip it and spend longer at the previous site. The call is already made — no discussion was invited, and the group is moving on. A few students were really looking forward to that market.",
+     q1label:"The email you'd want to send",
+     q1ph:"Write the message your instinct reaches for. Complete sentences.",
+     q2label:"The email that actually fits here",
+     q2ph:"Now rewrite it for a top-down setting. What changes, and what do you drop?",
+     q3label:"What each side reads into that first email",
+     q3ph:"To you, sending it feels like… To your host, receiving it can read as…"},
+   sample:{definition:"Whether decisions are built through group consensus or made by an individual (usually the boss), and how fixed the decision is once made.",defLeft:"Consensual cultures build decisions through group buy-in. A call may be revisited as people weigh in, and broad agreement matters before things feel settled.",defRight:"Top-down cultures, including Vietnam, expect the most senior person to decide and the team to follow. The boss's call is accepted, and reopening it once made can be uncomfortable.",misreadUs:"Hi! A few of us were really looking forward to the market stop and were a little disappointed to lose it. Would it be possible to revisit the plan, or fit it in somewhere else? We'd love to make it work if we can.",misreadThem:"Thank you so much for arranging today — we loved the extra time at the site. We're grateful for everything you've planned for us and are happy to follow your lead on the schedule.",bestPractice:"To you, sending the first email feels like normal participation — advocating for the group and offering helpful input. To your host, receiving it can read as second-guessing a decision already made, not trusting their judgment, and a small loss of face — because here, input was expected before the call, not after it."}},
+  {n:6,key:"trusting",name:"Trusting",left:"Task-based",right:"Relationship-based",us:18,vn:85,hk:66,
+   schema:"standard",
+   trustlab:{label:"Trust lab · what builds trust, and for whom",
+     intro:"Trust is real in both cultures — but it's earned in different currencies. For each move below, place the US, Vietnam, and Hong Kong on how much it builds trust there. Then read the diary the app writes from your US ratings — a week in Vietnam run entirely on task-based logic — and write that same week from your Vietnamese coworker's chair.",
+     activities:[
+       {short:"Delivered a flawless report a day early",did:"delivered the report a full day early, polished and complete",missed:"barely looked up from the deliverables"},
+       {short:"Shared a long, unhurried dinner with the team",did:"stayed for the long dinner and let the evening run late with the team",missed:"skipped the long dinners — there was work to do"},
+       {short:"Kept every meeting tight and strictly on agenda",did:"ran every meeting tight and on-agenda, start to finish",missed:"never let the meetings wander into anything personal"},
+       {short:"Asked about a colleague's family and remembered it",did:"asked about Mr. Minh's family and remembered the details the next day",missed:"never really asked anyone about their life outside work"},
+       {short:"Skipped a social invitation to catch up on work",did:"caught up on work instead of going out — productive night",missed:"turned down the invitations to go out after work"},
+       {short:"Spent an afternoon visiting their office, no agenda",did:"spent an unhurried afternoon at their office just getting to know the team",missed:"never made time for the open-ended office visit they offered"}
+     ],
+     counterLabel:"The same week, from your Vietnamese coworker's diary",
+     counterSub:"How did you feel about working with them?",
+     counterPh:"You are Mr. Minh, who hosted these visitors. In one diary entry, write about the same week — what you made of them, and what you were waiting for that never came. How did you feel about working with them?"},
+   sample:{definition:"Whether trust grows from working well together (task-based) or from a personal, emotional connection built over time (relationship-based).",defLeft:"Task-based cultures build trust through competence and delivery. You can do good business with people you barely know, because the work itself proves reliability.",defRight:"Relationship-based cultures, including Vietnam, build trust through personal connection — shared meals, unhurried time together — before real business. Skipping that can read as cold or untrustworthy and slow everything down.",
+     t_us_0:88,t_vn_0:35,t_hk_0:60, t_us_1:30,t_vn_1:92,t_hk_1:70, t_us_2:75,t_vn_2:40,t_hk_2:62, t_us_3:45,t_vn_3:90,t_hk_3:72, t_us_4:70,t_vn_4:20,t_hk_4:45, t_us_5:35,t_vn_5:85,t_hk_5:66,
+     bestPractice:"What a strange week. They were sharp and the work was excellent — the report came early and every meeting ran exactly on time. But all week I felt I was working with people I never got to know. I invited them to dinner with my family and they stayed only an hour before going back to work. I offered them an afternoon at our office and they were too busy. By Friday I had a finished project and no sense of the people behind it, and without that I do not know how much I can rely on them next time. They worked hard all week — just not on the thing that matters most to me."}},
+  {n:7,key:"disagreeing",name:"Disagreeing",left:"Confrontational",right:"Avoids confrontation",us:38,vn:88,hk:74,
+   schema:"standard",
+   decode:{label:"Scenario · the plan no one argued with",
+     title:"The cost of a silent room",
+     intro:"Your group plans a full day of outdoor site visits — during what locals know is the rainiest week of the month. You present it to your Vietnamese hosts, ask the room \u201cdoes anyone see a problem?\u201d, push for a yes before you leave, and take the nods as agreement. No one objects. Two days later you are standing in a downpour with nowhere to be.",
+     q1label:"What we should have heard — and why it stayed unsaid",
+     q1ph:"Name the objection that never surfaced. Why would a host hold it back, and why did our own moves make it harder to raise?",
+     q1tph:"The objection we never heard was… It stayed unsaid because…",
+     q2label:"What to do differently",
+     q2ph:"How do you draw out the real objections without forcing anyone into a public no?",
+     q2tph:"Next time we would…"},
+   sample:{definition:"Whether open disagreement and debate are seen as healthy and impersonal, or as threatening to harmony and the relationship.",defLeft:"Confrontational cultures treat open debate as normal, even productive — disagreeing with an idea sharpens it and isn't seen as attacking the person.",defRight:"Confrontation-avoidant cultures, including Vietnam, steer away from public disagreement to preserve harmony and face. Debate that feels healthy elsewhere can land as a personal attack; concerns are voiced carefully, privately, or indirectly.",misreadUs:"Our hosts almost certainly knew the rain would ruin the day. But correcting a plan we were visibly proud of — in front of the whole group, including their own seniors — would have embarrassed us and cost everyone face, so the objection stayed unsaid. Our own moves made it worse: asking \u201cany problems?\u201d to the whole room, pushing for a yes on the spot, and reading the nods as agreement all suppressed the very dissent we thought we were inviting. The silence we took as a green light was a withheld \u201cthis won't work.\u201d",bestPractice:"Ask for concerns privately or in small groups before the plan is set, not in front of everyone. Give an explicit, face-saving out (\u201cif the timing doesn't work on your end, just tell me quietly\u201d). Let people raise issues through a senior person or a trusted go-between. Float the plan as a draft and invite edits afterward instead of demanding live objections — and never read a silent room as a yes."}},
+  {n:8,key:"scheduling",name:"Scheduling",left:"Linear-time",right:"Flexible-time",us:20,vn:72,hk:40,
+   schema:"standard",
+   decode:{label:"Two watches, one trip",
+     title:"Two watches, one trip",
+     intro:"You're running two clocks on this trip, and they don't keep the same time. \u201cAsia is flexible\u201d is a trap — Hanoi runs loose, but Hong Kong is a fast, punctual commercial city that will feel almost like home. Write the field notes you'd want before you land in each.",
+     slideIntro:"This trip runs on two clocks. \u201cAsia is flexible\u201d is the trap: Hanoi runs loose, but Hong Kong is a fast, punctual commercial city that feels almost like home. Here's how time works in each — and what we'll do about it.",
+     q1label:"Hanoi time",
+     q1sub:"How time works here, and one best practice for adapting",
+     q1ph:"What does \u201cwe'll meet at 2\u201d really mean here, and what happens when the plan shifts? Then: one best practice — what will we actually do to roll with it?",
+     q1tph:"How time works in Hanoi… Our best practice: we'll…",
+     q2label:"Hong Kong time",
+     q2sub:"Much closer to home than to Hanoi — and one best practice for showing respect",
+     q2ph:"Same for Hong Kong: how does time work, and where does it sit relative to Hanoi and the US? Then: one best practice for keeping HK time.",
+     q2tph:"How time works in Hong Kong… Our best practice: we'll…"},
+   sample:{definition:"Whether time is treated as linear and fixed — strict schedules, one thing at a time, punctuality — or as flexible and fluid, adapting as circumstances change.",defLeft:"Linear-time cultures are punctual, sequential, and agenda-driven. Start times and deadlines are firm, and one thing is handled at a time.",defRight:"Flexible-time cultures, including Vietnam, treat schedules as adaptable. Interruptions are normal, several things may run at once, and the needs of the moment or a relationship can take priority over the clock.",misreadUs:"How time works: \u201cwe'll meet at 2\u201d is closer to \u201csometime around 2, give or take\u201d — a soft target, not a hard line. If a meal runs long or a conversation matters, the clock yields to it, and a shifted plan or late start is normal, not disrespect. Arriving rigid and watch-tapping is what reads as rude.\n\nOur best practice: hold the day loosely, build slack between stops, confirm timings as they get close, and treat changes as part of the trip rather than as something going wrong.",bestPractice:"How time works: Hong Kong runs much closer to home — 2 means 2, meetings start on time, and an agenda is expected to hold. It sits far nearer the US than to Hanoi even though both are in Asia, which is exactly the trap; treating Hong Kong as \u201cflexible like Vietnam\u201d would make us the late, unreliable ones.\n\nOur best practice: be punctual and agenda-ready in Hong Kong, switch back to clock-time when we land, and save the loose, adaptable posture for Hanoi."}}
+];
+const FIELDS = ["definition","usWhy","vnWhy","hkWhy","usAct","vnAct","hkAct","friction","response","watchOut",
+  "defLow","defHigh","w0_a","w0_b","w1_a","w1_b","w2_a","w2_b","hkPick","hkWhy","misreadUs","misreadThem","bestPractice","defLeft","defRight"];
+
+/* ---- per-dimension schemas ----
+   Each schema = { stepNames:[], steps:[{render(D), required:[fields]}], slides:[{label, render(D)}] }
+   The 7 legacy dimensions use DEFAULT_SCHEMA; Communicating uses COMMUNICATING_SCHEMA. */
+
+const DEFAULT_SCHEMA = {
+  stepNames:["Research","Read 3 ways","Friction","Resolution"],
+  steps:[
+    {required:(D)=>D.definition&&D.us!=null&&D.vn!=null&&D.hk!=null&&D.usWhy&&D.vnWhy&&D.hkWhy},
+    {required:(D)=>D.usAct&&D.vnAct&&D.hkAct},
+    {required:(D)=>D.friction},
+    {required:(D)=>D.response&&D.watchOut}
+  ]
+};
+
+const COMMUNICATING_SCHEMA = {
+  stepNames:["Framework","Watch-list"],
+  steps:[
+    {required:(D)=>D.definition&&D.defLow&&D.defHigh&&D.us!=null&&D.vn!=null&&D.hk!=null},
+    {required:(D)=>D.w0_a&&D.w0_b&&D.w1_a&&D.w1_b&&D.w2_a&&D.w2_b&&D.hkPick&&D.hkWhy}
+  ]
+};
+
+/* the seven other dimensions: Framework → Misreadings + best practices */
+const STANDARD_SCHEMA = {
+  stepNames:["Framework","Misreadings"],
+  steps:[
+    {required:(D)=>D.definition&&D.defLeft&&D.defRight&&D.us!=null&&D.vn!=null&&D.hk!=null},
+    {required:(D,d)=>(d&&d.trustlab)?(D.t_us_0!=null&&D.bestPractice):(d&&d.decode)?(D.misreadUs&&D.bestPractice):(D.misreadUs&&D.misreadThem&&D.bestPractice)}
+  ]
+};
+
+const SCHEMAS = { communicating:COMMUNICATING_SCHEMA, standard:STANDARD_SCHEMA };
+function schemaFor(d){ return (d.schema&&SCHEMAS[d.schema])||DEFAULT_SCHEMA; }
+function lastStep(d){ return schemaFor(d).steps.length-1; }
+function stepNamesFor(d){ return schemaFor(d).stepNames; }
+// back-compat for any code still referencing the old global
+const STEP_NAMES = DEFAULT_SCHEMA.stepNames;
+</script>
+
+<!-- storage layer: local only (per device). Persists to localStorage when available. -->
+<script>
+const Store = (function(){
+  const listeners = {}; // key -> [cb]
+  const localData = {};  // key -> obj
+  const LS_PREFIX = "lac:";  // localStorage namespace
+
+  function lsAvailable(){
+    try{ const t="__lac_test__"; localStorage.setItem(t,"1"); localStorage.removeItem(t); return true; }
+    catch(e){ return false; }
+  }
+  const HAS_LS = lsAvailable();
+
+  function loadFromLS(key){
+    if(!HAS_LS) return null;
+    try{ const raw=localStorage.getItem(LS_PREFIX+key); return raw?JSON.parse(raw):null; }
+    catch(e){ return null; }
+  }
+  function saveToLS(key,obj){
+    if(!HAS_LS) return;
+    try{ localStorage.setItem(LS_PREFIX+key, JSON.stringify(obj)); }catch(e){}
+  }
+
+  async function init(){ return "local"; }
+  // subscribe to a doc; cb gets the data object (or {})
+  function watch(key, cb){
+    listeners[key]=listeners[key]||[]; listeners[key].push(cb);
+    if(localData[key]===undefined){ const fromLS=loadFromLS(key); if(fromLS) localData[key]=fromLS; }
+    cb(localData[key]||{});
+    return ()=>{ listeners[key]=(listeners[key]||[]).filter(f=>f!==cb); };
+  }
+  async function set(key, obj){
+    localData[key]={...(localData[key]||{}),...obj};
+    saveToLS(key, localData[key]);
+    (listeners[key]||[]).forEach(f=>f(localData[key]));
+  }
+  // one-shot read of group docs
+  async function readAll(keys){
+    const out={};
+    keys.forEach(k=>{ if(localData[k]===undefined){ const fromLS=loadFromLS(k); if(fromLS) localData[k]=fromLS; } out[k]=localData[k]||{}; });
+    return out;
+  }
+  function getMode(){return "local";}
+  return {init,watch,set,readAll,getMode};
+})();
+</script>
+
+<!-- app -->
+<script>
+let app = document.getElementById("app");
+const esc = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const dimByGroup = n => DIMENSIONS.find(d=>d.n===n);
+// Rebuild the original page shell (topbar + #app) after a full-screen deck/present
+// view replaced document.body. Avoids location.reload(), which would wipe in-memory answers.
+function restoreShell(){
+  document.body.innerHTML =
+    `<div class="topbar"><div class="ttl">Leading Across Cultures <span>· group worksheet</span></div></div>`+
+    `<div id="app" class="wrap"></div>`;
+  app = document.getElementById("app");
+  route();
+}
+const docKey = d => "grp:"+d.key+":form";
+
+// ---------- ROUTER ----------
+function route(){
+  const h=(location.hash||"").replace(/^#/,"");
+  const m=h.match(/^group-(\d)$/);
+  if(m){ renderForm(parseInt(m[1],10)); return; }
+  renderLanding();
+}
+window.addEventListener("hashchange", route);
+
+// ---------- LANDING ----------
+function renderLanding(){
+  app.innerHTML = `
+    <div class="kicker">Leading Across Cultures</div>
+    <h1 class="page">Group worksheet</h1>
+    <p class="lede">Open your group's form to get started.</p>
+    <div class="card">
+      <div class="label teal">Find your group</div>
+      <p class="hint">Each group takes one Culture Map dimension. Open yours, work through it together, then build and download your slides to submit.</p>
+      <div class="grid2" style="margin-top:12px">
+        ${DIMENSIONS.map(d=>`<a class="btn ghost" style="text-align:center;text-decoration:none" href="#group-${d.n}">Group ${d.n} · ${esc(d.name)}</a>`).join("")}
+      </div>
+    </div>
+    <p class="hint" style="margin-top:18px">Your answers are saved on this device as you type. When you're done, build your slides, download the file, and submit it where your instructor asked.</p>
+  `;
+}
+
+// ---------- GROUP FORM ----------
+const formState = {}; // key -> {data, step, unsub, editing, preview}
+
+function renderForm(groupN){
+  const d=dimByGroup(groupN); if(!d){ renderLanding(); return; }
+  const key=docKey(d);
+  if(!formState[key]) formState[key]={data:{},step:0,unsub:null,editing:null};
+  const st=formState[key];
+
+  if(st.unsub) st.unsub();
+  st.unsub = Store.watch(key,(incoming)=>{
+    // merge, but don't clobber the field being typed in
+    const merged={...incoming};
+    if(st.editing && st.data[st.editing]!==undefined) merged[st.editing]=st.data[st.editing];
+    st.data=merged;
+    // Don't repaint while the user is typing — it would destroy the focused
+    // textarea and drop the caret. The live value is already in the DOM.
+    if(st.editing) return;
+    paintForm(d,st);
+  });
+}
+
+function saveField(d,st,field,val){
+  st.data[field]=val;
+  Store.set(docKey(d),{[field]:val});
+}
+
+function buildBtns(d,st,last,ready){
+  return `<div class="row">
+    <button class="btn teal" onclick="formBack(${d.n})">← Back</button>
+    <button class="btn" onclick="gotoDeck(${d.n})">Build our slides →</button>
+    ${ready?"":`<span class="incomplete-hint">Some answers are still blank — you can build slides now and finish later.</span>`}
+  </div>`;
+}
+
+function defaultForm(d,st,D,last){
+  if(st.step===0){
+    return `
+      <div class="card"><div class="label">1 · Define the scale in your own words</div>
+        ${ta(D,"definition",esc(d.left)+" vs "+esc(d.right)+" means…",2)}</div>
+      <div class="card"><div class="label">2 · Plot the three cultures</div>
+        <p class="hint">Drag each marker. ${esc(d.left)} on the left, ${esc(d.right)} on the right.</p>
+        ${slider(D,"us","United States")}${slider(D,"vn","Vietnam")}${slider(D,"hk","Hong Kong")}
+        <div class="poles"><span>${esc(d.left)}</span><span>${esc(d.right)}</span></div>
+        ${whyRow(D,"usWhy","US")}${whyRow(D,"vnWhy","Vietnam")}${whyRow(D,"hkWhy","Hong Kong")}
+      </div>
+      <div class="row">${navBtns(st, true, true)}</div>`;
+  } else if(st.step===1){
+    return `
+      <div class="msgcard"><div class="label" style="color:var(--gold)">The message</div>
+        <p class="hint" style="color:#cdd8d4">${esc(d.setup)}</p>
+        <div class="q">${esc(d.message)}</div></div>
+      <div class="card"><div style="font-weight:700;color:var(--teal)">1 · How would a US team read this?</div>
+        <p class="hint">Take it the way it lands in a low-context culture, at face value.</p>
+        ${ta(D,"usAct","A US team would take this to mean…",2)}</div>
+      <div class="ctx vn"><div class="lab">Now some context · Vietnam</div><p>${esc(d.vnContext)}</p></div>
+      <div class="card"><div style="font-weight:700;color:var(--terra)">2 · Knowing that, how might a Vietnamese team have meant it?</div>
+        ${ta(D,"vnAct","A Vietnamese team might actually be signaling…",2)}</div>
+      <div class="ctx hk"><div class="lab">And one more · Hong Kong</div><p>${esc(d.hkContext)}</p></div>
+      <div class="card"><div style="font-weight:700;color:#b7841f">3 · How might a Hong Kong team read it?</div>
+        ${ta(D,"hkAct","A Hong Kong team would likely…",2)}</div>
+      <div class="row">${navBtns(st, true, D.usAct&&D.vnAct&&D.hkAct)}</div>`;
+  } else if(st.step===2){
+    return `
+      <div class="card"><div class="label">Misinterpretations across cultures</div>
+        <p class="hint">Each culture read the same message differently. What happens when they act on those different readings? Where would good intentions get misread?</p>
+        ${ta(D,"friction","The US team acts on a green light that was never really given, while the colleague feels the concern was clearly flagged…",5)}</div>
+      <div class="row">${navBtns(st, true, D.friction)}</div>`;
+  } else {
+    return `
+      <div class="card"><div class="label">Best cross-cultural response to this scenario</div>
+        <p class="hint">One concrete way to handle it that respects all three cultures.</p>
+        ${ta(D,"response","The move that works across all three is…",3)}</div>
+      <div class="card"><div class="label">Watch out for: Vietnam &amp; Hong Kong</div>
+        <p class="hint">You'll be on the ground in both. On this dimension, what should you watch for to avoid misreading people?</p>
+        ${ta(D,"watchOut","In Vietnam and Hong Kong, watch for…",3)}</div>
+      ${buildBtns(d,st,last, D.response&&D.watchOut)}`;
+  }
+}
+
+function commForm(d,st,D,last){
+  if(st.step===0){ // Framework
+    return `
+      <div class="card"><div class="label">1 · Communicating is…</div>
+        <p class="hint">In your own words, what does this dimension describe?</p>
+        ${ta(D,"definition","Communicating is…",2)}</div>
+      <div class="card"><div class="label">2 · Low-context cultures…</div>
+        ${ta(D,"defLow","Low-context cultures…",2)}</div>
+      <div class="card"><div class="label">3 · High-context cultures…</div>
+        ${ta(D,"defHigh","High-context cultures…",2)}</div>
+      <div class="card"><div class="label">4 · Where do the three cultures land?</div>
+        <p class="hint">Drag each marker. ${esc(d.left)} on the left, ${esc(d.right)} on the right.</p>
+        ${slider(D,"us","United States")}${slider(D,"vn","Vietnam")}${slider(D,"hk","Hong Kong")}
+        <div class="poles"><span>${esc(d.left)}</span><span>${esc(d.right)}</span></div>
+      </div>
+      <div class="row">${navBtns(st, true, D.definition&&D.defLow&&D.defHigh&&D.us!=null&&D.vn!=null&&D.hk!=null)}</div>`;
+  } else { // Watch-list (last step)
+    const w=d.watchlist;
+    const cell=(field,ph)=>`<textarea class="fg-ta" data-f="${field}" rows="2" placeholder="${esc(ph)}">${esc(D[field]||"")}</textarea>`;
+    const rows=w.signals.map((sig,i)=>{
+      const a="w"+i+"_a", b="w"+i+"_b";
+      return `<tr>
+        <td class="fg-moment" data-th="The signal"><div class="fg-scene">${esc(sig)}</div></td>
+        <td class="fg-cell" data-th="What we'd assume">${cell(a,w.assumePh)}</td>
+        <td class="fg-cell" data-th="What it might mean">${cell(b,w.meanPh)}</td>
+      </tr>`;
+    }).join("");
+    const pills=w.picks.map(p=>{
+      const on=D.hkPick===p;
+      return `<button type="button" class="fg-pill${on?" on":""}" onclick="pickHk(${d.n},this.getAttribute('data-v'))" data-v="${esc(p)}">${esc(p)}</button>`;
+    }).join("");
+    return `
+      <p class="hint" style="margin:4px 2px 6px">${esc(w.intro)}</p>
+      <p class="hint" style="margin:0 2px 12px;color:var(--terra)"><strong>${esc(w.note)}</strong></p>
+      <table class="fg-table">
+        <thead><tr>
+          <th class="fg-moment">The signal</th>
+          <th style="color:var(--teal)">What we'd assume</th>
+          <th style="color:var(--terra)">What it might mean in Vietnam</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="card">
+        <div class="label">${esc(w.hkLabel)}</div>
+        <p class="hint">${esc(w.hkPrompt)}</p>
+        <div class="fg-pills">${pills}</div>
+        ${ta(D,"hkWhy",w.hkWhyPh,3)}
+      </div>
+      ${buildBtns(d,st,last, D.w0_a&&D.w0_b&&D.w1_a&&D.w1_b&&D.w2_a&&D.w2_b&&D.hkPick&&D.hkWhy)}`;
+  }
+}
+
+function trustSliders(D){
+  const T=dimByGroup(CURRENT_GROUP).trustlab;
+  return T.activities.map((a,i)=>{
+    const row=(k,lab,c)=>{ const v=(D[k]==null?50:D[k]); return `<div class="scale"><label style="color:${c}">${lab}</label><input type="range" min="0" max="100" value="${v}" data-s="${k}"><span style="width:32px;text-align:right;font-size:12px;color:var(--mute)">${D[k]==null?"–":v}</span></div>`; };
+    return `<div class="card"><div class="label">${i+1} · ${esc(a.short)}</div>
+      <p class="hint">How much does this build trust in each place?</p>
+      ${row("t_us_"+i,"United States","#1C7293")}${row("t_vn_"+i,"Vietnam","#C1440E")}${row("t_hk_"+i,"Hong Kong","#E0A85E")}
+      <div class="poles"><span>builds little trust</span><span>builds deep trust</span></div></div>`;
+  }).join("");
+}
+function buildDiary(d,D){
+  const T=d.trustlab; const did=[], missed=[];
+  T.activities.forEach((a,i)=>{ const v=D["t_us_"+i]; if(v==null) return; if(v>=60) did.push(a.did); else if(v<40) missed.push(a.missed); });
+  if(!did.length && !missed.length) return "Rate the activities above and your week in Vietnam will appear here — built only from the moves you scored as trust-building for the US.";
+  let out="Spent a week in Hanoi on a consulting engagement. ";
+  if(did.length){ out+="We "+(did.length===1?did[0]:did.slice(0,-1).join(", ")+", and "+did[did.length-1])+". "; }
+  if(missed.length){ out+="We "+(missed.length===1?missed[0]:missed.slice(0,-1).join(", ")+", and "+missed[missed.length-1])+". "; }
+  out+="By Friday the work was done and done well. Overall, a successful week!";
+  return out;
+}
+function standardForm(d,st,D,last){
+  if(st.step===0){ // Framework
+    return `
+      <div class="card"><div class="label">1 · ${esc(d.name)} is…</div>
+        <p class="hint">In your own words, what does this dimension describe?</p>
+        ${ta(D,"definition",esc(d.name)+" is…",2)}</div>
+      <div class="card"><div class="label">2 · ${esc(d.left)} cultures…</div>
+        ${ta(D,"defLeft",esc(d.left)+" cultures…",2)}</div>
+      <div class="card"><div class="label">3 · ${esc(d.right)} cultures…</div>
+        ${ta(D,"defRight",esc(d.right)+" cultures…",2)}</div>
+      <div class="card"><div class="label">4 · Where do the three cultures land?</div>
+        <p class="hint">Drag each marker. ${esc(d.left)} on the left, ${esc(d.right)} on the right.</p>
+        ${slider(D,"us","United States")}${slider(D,"vn","Vietnam")}${slider(D,"hk","Hong Kong")}
+        <div class="poles"><span>${esc(d.left)}</span><span>${esc(d.right)}</span></div>
+      </div>
+      ${d.note?`<div class="ctx vn" style="margin-top:12px"><div class="lab">${esc(d.note.label)}</div><p>${esc(d.note.text)}</p>${d.note.linkUrl?`<p style="margin:8px 0 0"><a class="plain" href="${esc(d.note.linkUrl)}" target="_blank" rel="noopener">${esc(d.note.linkText||"Read more")} →</a></p>`:""}</div>`:""}
+      <div class="row">${navBtns(st, true, D.definition&&D.defLeft&&D.defRight&&D.us!=null&&D.vn!=null&&D.hk!=null)}</div>`;
+  } else { // Misreadings + best practices (or scenario / decode / trustlab)
+    if(d.trustlab){
+      const T=d.trustlab;
+      return `
+        <div class="msgcard"><div class="label" style="color:var(--gold)">${esc(T.label)}</div>
+          <p class="hint" style="color:#cdd8d4;margin-top:8px">${esc(T.intro)}</p></div>
+        ${trustSliders(D)}
+        <div class="msgcard" style="border-left:3px solid var(--teal)"><div class="label" style="color:var(--teal)">Our week in Vietnam — written from your US ratings</div>
+          <p class="hint" style="color:#eaf1f0;font-style:italic;margin-top:8px;line-height:1.5">${esc(buildDiary(d,D))}</p></div>
+        <div class="card"><div class="label" style="color:var(--terra)">${esc(T.counterLabel)}</div>
+          <p class="hint">${esc(T.counterPh)}</p>
+          ${ta(D,"bestPractice","I am Mr. Minh. This week…",5)}</div>
+        ${buildBtns(d,st,last, D.t_us_0!=null&&D.bestPractice)}`;
+    }
+    if(d.decode){
+      const dc=d.decode;
+      return `
+        <div class="msgcard"><div class="label" style="color:var(--gold)">${esc(dc.label)}</div>
+          <p class="hint" style="color:#cdd8d4;margin-top:8px">${esc(dc.intro)}</p></div>
+        <div class="card"><div style="font-weight:700;color:var(--teal)">${esc(dc.q1label)}</div>
+          <p class="hint">${esc(dc.q1ph)}</p>
+          ${ta(D,"misreadUs",dc.q1tph||"Write in complete sentences…",4)}</div>
+        <div class="card"><div style="font-weight:700;color:var(--terra)">${esc(dc.q2label)}</div>
+          <p class="hint">${esc(dc.q2ph)}</p>
+          ${ta(D,"bestPractice",dc.q2tph||"Write in complete sentences…",4)}</div>
+        ${buildBtns(d,st,last, D.misreadUs&&D.bestPractice)}`;
+    }
+    if(d.scenario3){
+      const sc=d.scenario3;
+      return `
+        <div class="msgcard"><div class="label" style="color:var(--gold)">${esc(sc.label)}</div>
+          <p class="hint" style="color:#cdd8d4;margin-top:8px">${esc(sc.prompt)}</p></div>
+        <div class="card"><div style="font-weight:700;color:var(--teal)">${esc(sc.q1label)}</div>
+          <p class="hint">${esc(sc.q1ph)}</p>
+          ${ta(D,"misreadUs",sc.q1tph||"Write in complete sentences…",3)}</div>
+        <div class="card"><div style="font-weight:700;color:var(--terra)">${esc(sc.q2label)}</div>
+          <p class="hint">${esc(sc.q2ph)}</p>
+          ${ta(D,"misreadThem",sc.q2tph||"Write in complete sentences…",3)}</div>
+        <div class="card"><div class="label">${esc(sc.q3label)}</div>
+          <p class="hint">${esc(sc.q3ph)}</p>
+          ${ta(D,"bestPractice",sc.q3tph||"Write in complete sentences…",3)}</div>
+        ${buildBtns(d,st,last, D.misreadUs&&D.misreadThem&&D.bestPractice)}`;
+    }
+    return `
+      <div class="card"><div class="label">How might people from Vietnam &amp; Hong Kong misunderstand us?</div>
+        <p class="hint">Given how this plays out for us, where might our approach be misread on the ground?</p>
+        ${ta(D,"misreadUs","They might read us as…",3)}</div>
+      <div class="card"><div class="label">How might we misunderstand them — or misconstrue what they're doing?</div>
+        <p class="hint">Where are we likely to read them wrong on this dimension?</p>
+        ${ta(D,"misreadThem","We might misread them by…",3)}</div>
+      ${d.scenario
+        ? `<div class="msgcard"><div class="label" style="color:var(--gold)">${esc(d.scenario.label)}</div>
+             <p class="hint" style="color:#cdd8d4;margin-top:8px">${esc(d.scenario.prompt)}</p>
+             ${ta(D,"bestPractice",d.scenario.placeholder||"How would you respond?",4)}</div>`
+        : `<div class="card"><div class="label">Best practices · what to watch for traveling abroad</div>
+             <p class="hint">One concrete way to handle this well in Vietnam and Hong Kong.</p>
+             ${ta(D,"bestPractice","In Vietnam and Hong Kong, we should…",3)}</div>`}
+      ${buildBtns(d,st,last, D.misreadUs&&D.misreadThem&&D.bestPractice)}`;
+  }
+}
+
+function paintForm(d,st){
+  const D=st.data;
+  const SC=schemaFor(d);
+  const names=SC.stepNames;
+  const last=SC.steps.length-1;
+  const stepPills = names.map((nm,i)=>`<span class="step ${i===st.step?'cur':(i<st.step?'done':'')}">${i+1}. ${nm}</span>`).join("");
+  const syncTxt = "saved on this device";
+  let body = (d.schema==="communicating") ? commForm(d,st,D,last)
+           : (d.schema==="standard") ? standardForm(d,st,D,last)
+           : defaultForm(d,st,D,last);
+
+  app.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+      <div><div class="kicker">Group ${d.n} · your form</div><h1 class="page">${esc(d.name)}</h1>
+        <p class="lede" style="margin:2px 0 0;font-family:var(--head);font-style:italic">${esc(d.left)} ↔ ${esc(d.right)}</p></div>
+      <span class="syncline">${syncTxt}</span>
+    </div>
+    <div class="stepbar">${stepPills}</div>
+    <div style="background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:13px 16px;margin-top:12px;font-size:13px;line-height:1.5;color:var(--ink)">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);margin-bottom:6px">Before you start</div>
+      <p style="margin:0 0 7px"><strong>Starter resources:</strong> the Readingraphics <em>Culture Map</em> summary on Canvas, plus the Cultural Atlas pages for
+        <a class="plain" href="https://culturalatlas.sbs.com.au/vietnamese-culture" target="_blank" rel="noopener">Vietnam</a> and
+        <a class="plain" href="https://culturalatlas.sbs.com.au/hong-kong-culture" target="_blank" rel="noopener">Hong Kong</a>.${d.note&&d.note.linkUrl?` For this dimension, also read <a class="plain" href="${esc(d.note.linkUrl)}" target="_blank" rel="noopener">${esc(d.note.linkText||"this article")}</a>.`:""}</p>
+      <p style="margin:0"><strong>Write in complete sentences.</strong> Your answers populate automatically, exactly as written, into the slide deck your group presents to the class at the end.</p>
+    </div>
+    <div style="margin:6px 0 2px"><a class="plain" href="#">← all groups</a></div>
+    ${body}
+  `;
+  bindFieldHandlers(d,st);
+}
+
+function ta(D,field,ph,rows){ return `<textarea data-f="${field}" rows="${rows}" placeholder="${esc(ph)}">${esc(D[field]||"")}</textarea>`; }
+function slider(D,k,label){ const v=(D[k]==null?50:D[k]); return `<div class="scale"><label>${label}</label><input type="range" min="0" max="100" value="${v}" data-s="${k}"><span style="width:32px;text-align:right;font-size:12px;color:var(--mute)">${D[k]==null?"–":v}</span></div>`; }
+function whyRow(D,field,lab){ return `<div style="margin-top:10px"><span style="font-size:12.5px;font-weight:700">${lab} — why there?</span>${ta(D,field,"Why does "+lab+" fall where you placed it?",1)}</div>`; }
+function navBtns(st, back, ready){
+  return `${back?`<button class="btn teal" onclick="formStep(${st.step-1})">← Back</button>`:""}
+    <button class="btn" onclick="formStep(${st.step+1})">Next →</button>
+    ${ready?"":`<span class="incomplete-hint">Some answers are still blank — that's okay, you can come back.</span>`}`;
+}
+
+// field handlers (kept light; re-render only on slider for the number)
+function bindFieldHandlers(d,st){
+  app.querySelectorAll("textarea[data-f]").forEach(el=>{
+    el.addEventListener("focus",()=>{st.editing=el.getAttribute("data-f");});
+    el.addEventListener("blur",()=>{ if(st.editing===el.getAttribute("data-f")) st.editing=null; });
+    el.addEventListener("input",()=>{ saveField(d,st,el.getAttribute("data-f"),el.value); });
+  });
+  app.querySelectorAll("input[data-s]").forEach(el=>{
+    el.addEventListener("input",()=>{
+      const k=el.getAttribute("data-s"); st.editing=k;
+      saveField(d,st,k,parseInt(el.value,10));
+      el.nextElementSibling.textContent=el.value; st.editing=null;
+      if(d.trustlab && st.step===lastStep(d)) paintForm(d,st);
+    });
+  });
+}
+
+// step navigation needs the current group; track it
+let CURRENT_GROUP=null;
+function formStep(i){ const d=dimByGroup(CURRENT_GROUP); const st=formState[docKey(d)]; if(i<0||i>lastStep(d)) return; st.step=i; paintForm(d,st); }
+function formBack(n){ formStep(formState[docKey(dimByGroup(n))].step-1); }
+function pickHk(n,val){ const d=dimByGroup(n); const st=formState[docKey(d)]; saveField(d,st,"hkPick",val); paintForm(d,st); }
+function gotoDeck(n){ renderDeck(n); }
+
+// ---------- SLIDE CONTENT (HTML) ----------
+function scaleRow(d,D){
+  const pos=v=>(v==null?50:v);
+  return `<div style="position:relative;height:54px;margin-top:16px">
+      <div style="position:absolute;top:25px;left:0;right:0;height:4px;background:#2a4a57;border-radius:2px"></div>
+      ${dot(pos(D.us),"US","#1C7293")}${dot(pos(D.vn),"VN","#C1440E")}${dot(pos(D.hk),"HK","#E0A85E")}
+      <div style="position:absolute;top:40px;left:0;font-size:11px;color:#7d98a3">${esc(d.left)}</div>
+      <div style="position:absolute;top:40px;right:0;font-size:11px;color:#7d98a3">${esc(d.right)}</div></div>`;
+}
+const DISCLAIMER = `<div style="margin-top:20px;font-size:11.5px;font-style:italic;color:#7d98a3;border-top:1px solid #24414e;padding-top:10px">Placements are the group's teaching approximations of Erin Meyer's Culture Map, not measured data.</div>`;
+
+// returns [{label, html}]
+function slidesFor(d,D){
+  if(d.schema==="communicating") return commSlides(d,D);
+  if(d.schema==="standard") return standardSlides(d,D);
+  return defaultSlides(d,D);
+}
+
+function defaultSlides(d,D){
+  const a = `<div class="slide">
+      <div class="kick">Group ${d.n} · The Culture Map</div>
+      <h2>${esc(d.name)}</h2>
+      <div class="poles2">${esc(d.left)} ↔ ${esc(d.right)}</div>
+      <div style="margin-top:14px;font-size:14.5px;line-height:1.5;color:#eaf1f0">${D.definition?esc(D.definition):'<span class="pending">[ definition pending ]</span>'}</div>
+      ${scaleRow(d,D)}
+      <div style="font-family:var(--head);font-style:italic;font-size:14px;color:#cdd8d4;border-left:3px solid #1C7293;padding-left:11px;margin:14px 0">${esc(d.message)}</div>
+      <div class="grid3">${sblk("US reads",D.usAct,"#1C7293")}${sblk("Vietnam means",D.vnAct,"#C1440E")}${sblk("Hong Kong reads",D.hkAct,"#E0A85E")}</div></div>`;
+  const b = `<div class="slide">
+      <div class="kick">Group ${d.n} · ${esc(d.name)} · Across cultures</div>
+      <h2 style="font-size:30px;margin-bottom:14px">Where it collides — and what works</h2>
+      <div style="background:#1c3a47;border-radius:10px;padding:15px 17px"><div class="slideblk"><div class="l" style="color:#E0A85E">Misinterpretations</div>
+        <div class="b">${D.friction?esc(D.friction):'<span class="pending">[ pending ]</span>'}</div></div></div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="slideblk"><div class="l" style="color:#C1440E">Best cross-cultural response</div><div class="b">${D.response?esc(D.response):'<span class="pending">[ pending ]</span>'}</div></div>
+        <div class="slideblk"><div class="l" style="color:#E0A85E">Watch out for · Vietnam &amp; Hong Kong</div><div class="b">${D.watchOut?esc(D.watchOut):'<span class="pending">[ pending ]</span>'}</div></div></div>
+      ${DISCLAIMER}</div>`;
+  return [{label:"1. Framework",html:a},{label:"2. Friction &amp; fix",html:b}];
+}
+
+function commSlides(d,D){
+  // Slide 1 — definition + scale
+  const s1 = `<div class="slide">
+      <div class="kick">Group ${d.n} · The Culture Map</div>
+      <h2>${esc(d.name)}</h2>
+      <div class="poles2">${esc(d.left)} ↔ ${esc(d.right)}</div>
+      <div style="margin-top:14px;font-size:14.5px;line-height:1.5;color:#eaf1f0">${D.definition?esc(D.definition):'<span class="pending">[ definition pending ]</span>'}</div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="slideblk"><div class="l" style="color:#1C7293">Low-context cultures</div><div class="b">${D.defLow?esc(D.defLow):'<span class="pending">[ pending ]</span>'}</div></div>
+        <div class="slideblk"><div class="l" style="color:#C1440E">High-context cultures</div><div class="b">${D.defHigh?esc(D.defHigh):'<span class="pending">[ pending ]</span>'}</div></div></div>
+      ${scaleRow(d,D)}</div>`;
+  // Slide 2 — watch-list table
+  const w=d.watchlist;
+  const pend='<span class="pending">[ ? ]</span>';
+  const trow=(i)=>{
+    const a=D["w"+i+"_a"], b=D["w"+i+"_b"];
+    return `<tr>
+      <td style="padding:9px 11px;border-top:1px solid #2a4a57;font-size:12.5px;color:#eaf1f0;vertical-align:top">${esc(w.signals[i])}</td>
+      <td style="padding:9px 11px;border-top:1px solid #2a4a57;border-left:1px solid #2a4a57;font-size:12.5px;color:#9fd0c5;vertical-align:top">${a?esc(a):pend}</td>
+      <td style="padding:9px 11px;border-top:1px solid #2a4a57;border-left:1px solid #2a4a57;font-size:12.5px;color:#f0b59a;vertical-align:top">${b?esc(b):pend}</td>
+    </tr>`;
+  };
+  const s2 = `<div class="slide">
+      <div class="kick">Group ${d.n} · ${esc(d.name)} · Reading what isn't said</div>
+      <h2 style="font-size:27px;margin-bottom:12px">A watch-list for high-context signals</h2>
+      <table style="width:100%;border-collapse:collapse;background:#1c3a47;border-radius:10px;overflow:hidden">
+        <thead><tr>
+          <th style="text-align:left;padding:8px 11px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#cdd8d4;font-weight:700">The signal</th>
+          <th style="text-align:left;padding:8px 11px;border-left:1px solid #2a4a57;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#1C7293;font-weight:700">What we'd assume</th>
+          <th style="text-align:left;padding:8px 11px;border-left:1px solid #2a4a57;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#C1440E;font-weight:700">What it might mean in Vietnam</th>
+        </tr></thead>
+        <tbody>${trow(0)}${trow(1)}${trow(2)}</tbody>
+      </table>
+      <div style="background:#1c3a47;border-radius:10px;padding:13px 16px;margin-top:14px">
+        <div class="l" style="color:#E0A85E;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700">In Hong Kong · ${D.hkPick?esc(D.hkPick):'[ pick pending ]'}</div>
+        <div class="b" style="font-size:13px;margin-top:6px">${D.hkWhy?esc(D.hkWhy):'<span class="pending">[ pending ]</span>'}</div>
+      </div>
+      ${DISCLAIMER}</div>`;
+  return [{label:"1. Framework",html:s1},{label:"2. Watch-list",html:s2}];
+}
+
+function standardSlides(d,D){
+  // Slide 1 — definition + poles + scale
+  const s1 = `<div class="slide">
+      <div class="kick">Group ${d.n} · The Culture Map</div>
+      <h2>${esc(d.name)}</h2>
+      <div class="poles2">${esc(d.left)} ↔ ${esc(d.right)}</div>
+      <div style="margin-top:14px;font-size:14.5px;line-height:1.5;color:#eaf1f0">${D.definition?esc(D.definition):'<span class="pending">[ definition pending ]</span>'}</div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="slideblk"><div class="l" style="color:#1C7293">${esc(d.left)} cultures</div><div class="b">${D.defLeft?esc(D.defLeft):'<span class="pending">[ pending ]</span>'}</div></div>
+        <div class="slideblk"><div class="l" style="color:#C1440E">${esc(d.right)} cultures</div><div class="b">${D.defRight?esc(D.defRight):'<span class="pending">[ pending ]</span>'}</div></div></div>
+      ${scaleRow(d,D)}
+      ${d.note?`<div style="background:#1c3a47;border-left:3px solid var(--gold);border-radius:8px;padding:11px 15px;margin-top:14px"><div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#E0A85E;margin-bottom:4px">${esc(d.note.label)}</div><div style="font-size:12.5px;line-height:1.45;color:#cdd8d4">${esc(d.note.text)}${d.note.linkText?` <span style="color:#7d98a3;font-style:italic">— see ${esc(d.note.linkText)}</span>`:""}</div></div>`:""}</div>`;
+  // Slide 2 — misreadings / scenario / decode
+  const s2 = d.trustlab ? `<div class="slide">
+      <div class="kick">Group ${d.n} · ${esc(d.name)} · ${esc(d.trustlab.label)}</div>
+      <h2 style="font-size:26px;margin-bottom:8px">Two diaries, one week</h2>
+      <div style="font-family:var(--head);font-style:italic;font-size:13.5px;color:#cdd8d4;line-height:1.45;margin-bottom:14px">The same consulting week in Hanoi, read two ways. The left diary is built only from the moves we rated as trust-building back home — so it skips what builds trust in Vietnam. The right is how our host lived that same week.</div>
+      <div class="grid2">
+        <div class="slideblk"><div class="l" style="color:#1C7293">Our week, run on US trust logic</div><div class="b" style="font-style:italic">${esc(buildDiary(d,D))}</div></div>
+        <div class="slideblk"><div class="l" style="color:#C1440E">${esc(d.trustlab.counterLabel)}</div><div class="b">${D.bestPractice?esc(D.bestPractice):'<span class="pending">[ pending ]</span>'}</div></div></div>
+      ${DISCLAIMER}</div>`
+    : d.decode ? `<div class="slide">
+      <div class="kick">Group ${d.n} · ${esc(d.name)} · ${esc(d.decode.label)}</div>
+      <h2 style="font-size:26px;margin-bottom:8px">${esc(d.decode.title||"Reading rank on the ground")}</h2>
+      <div style="font-family:var(--head);font-style:italic;font-size:14px;color:#cdd8d4;line-height:1.45;margin-bottom:16px">${esc(d.decode.slideIntro||d.decode.intro)}</div>
+      <div class="grid2">
+        <div class="slideblk"><div class="l" style="color:#1C7293">${esc(d.decode.q1label)}</div>${d.decode.q1sub?`<div style="font-size:12px;color:#7d98a3;font-style:italic;margin-top:2px">${esc(d.decode.q1sub)}</div>`:""}<div class="b">${D.misreadUs?esc(D.misreadUs):'<span class="pending">[ pending ]</span>'}</div></div>
+        <div class="slideblk"><div class="l" style="color:#C1440E">${esc(d.decode.q2label)}</div>${d.decode.q2sub?`<div style="font-size:12px;color:#7d98a3;font-style:italic;margin-top:2px">${esc(d.decode.q2sub)}</div>`:""}<div class="b">${D.bestPractice?esc(D.bestPractice):'<span class="pending">[ pending ]</span>'}</div></div></div>
+      ${DISCLAIMER}</div>`
+    : d.scenario3 ? `<div class="slide">
+      <div class="kick">Group ${d.n} · ${esc(d.name)} · ${esc(d.scenario3.label)}</div>
+      <h2 style="font-size:26px;margin-bottom:8px">Two ways to approach the same problem</h2>
+      <div style="font-family:var(--head);font-style:italic;font-size:13.5px;color:#cdd8d4;line-height:1.45;margin-bottom:12px">${esc(d.scenario3.prompt)}</div>
+      <div class="grid2">
+        <div class="slideblk"><div class="l" style="color:#1C7293">${esc(d.scenario3.q1label)}</div><div class="b">${D.misreadUs?esc(D.misreadUs):'<span class="pending">[ pending ]</span>'}</div></div>
+        <div class="slideblk"><div class="l" style="color:#C1440E">${esc(d.scenario3.q2label)}</div><div class="b">${D.misreadThem?esc(D.misreadThem):'<span class="pending">[ pending ]</span>'}</div></div></div>
+      <div style="background:#1c3a47;border-radius:10px;padding:13px 17px;margin-top:14px"><div class="slideblk"><div class="l" style="color:#E0A85E">${esc(d.scenario3.q3label)}</div>
+        <div class="b">${D.bestPractice?esc(D.bestPractice):'<span class="pending">[ pending ]</span>'}</div></div></div>
+      ${DISCLAIMER}</div>`
+    : `<div class="slide">
+      <div class="kick">Group ${d.n} · ${esc(d.name)} · Across cultures</div>
+      <h2 style="font-size:30px;margin-bottom:14px">Where it gets misread — and what works</h2>
+      <div class="grid2">
+        <div class="slideblk"><div class="l" style="color:#E0A85E">How they might misread us</div><div class="b">${D.misreadUs?esc(D.misreadUs):'<span class="pending">[ pending ]</span>'}</div></div>
+        <div class="slideblk"><div class="l" style="color:#1C7293">How we might misread them</div><div class="b">${D.misreadThem?esc(D.misreadThem):'<span class="pending">[ pending ]</span>'}</div></div></div>
+      <div style="background:#1c3a47;border-radius:10px;padding:15px 17px;margin-top:16px"><div class="slideblk"><div class="l" style="color:#C1440E">${d.scenario?"Handling the scenario":"Best practices abroad"}</div>
+        ${d.scenario?`<div style="font-family:var(--head);font-style:italic;font-size:13px;color:#cdd8d4;line-height:1.45;margin:4px 0 9px">${esc(d.scenario.prompt)}</div>`:""}
+        <div class="b">${D.bestPractice?esc(D.bestPractice):'<span class="pending">[ pending ]</span>'}</div></div></div>
+      ${DISCLAIMER}</div>`;
+  const s2label = d.trustlab ? "2. Trust lab" : d.decode ? "2. Decode" : d.scenario3 ? "2. Scenario" : "2. Misreadings &amp; fix";
+  return [{label:"1. Framework",html:s1},{label:s2label,html:s2}];
+}
+
+// ---------- DECK (per-group preview) ----------
+let DECK_SLIDE=0;
+function renderDeck(n){
+  const d=dimByGroup(n); const D=formState[docKey(d)].data;
+  const slides=slidesFor(d,D);
+  if(DECK_SLIDE>=slides.length) DECK_SLIDE=0;
+  const btns=slides.map((s,i)=>`<button class="btn sm ${DECK_SLIDE===i?'gold':'teal'}" onclick="deckGo(${i},${n})">${s.label}</button>`).join(" ");
+  document.body.innerHTML = `<div class="deckwrap"><div style="max-width:1000px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+        <button class="btn teal sm" onclick="restoreShell()">← Back to edit</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <div>${btns}</div>
+          <button class="btn sm" onclick="downloadGroupPptx(${n},this)">⬇ Download our slides</button>
+        </div>
+      </div>
+      ${slides[DECK_SLIDE].html}
+      <p style="text-align:center;color:#7d98a3;font-size:12.5px;margin-top:14px">Download your ${slides.length} slides and submit the file where your instructor asked (Canvas, shared drive, or email).</p>
+    </div></div>`;
+}
+function deckGo(i,n){ DECK_SLIDE=i; renderDeck(n); }
+function dot(p,lab,c){ return `<div style="position:absolute;left:calc(${p}% - 16px);top:13px"><div style="width:16px;height:16px;border-radius:50%;background:${c};border:2px solid #fff;margin:0 auto"></div><div style="font-size:10.5px;color:#cdd8d4;text-align:center;margin-top:3px">${lab}</div></div>`; }
+function sblk(lab,body,c){ return `<div class="slideblk"><div class="l" style="color:${c}">${lab}</div><div class="b">${body?esc(body):'<span class="pending">[ pending ]</span>'}</div></div>`; }
+
+// ---------- DOWNLOAD .PPTX ----------
+function loadScriptOnce(src){ return new Promise((res,rej)=>{ if(window.PptxGenJS){res();return;} const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+
+const PPTX_COLORS={NAVY:"13323F",TEAL:"1C7293",TERRA:"C1440E",GOLD:"E0A85E",MUTE:"7D98A3",WHITE:"FFFFFF",CD:"CDD8D4",EA:"EAF1F0",WATER:"1C3A47"};
+function pptxHelpers(p){
+  const C=PPTX_COLORS; const {NAVY,TEAL,TERRA,GOLD,MUTE,WHITE,CD,EA,WATER}=C;
+  const pos=v=>(v==null?50:v);
+  const drawScale=(s,d,D,yLine)=>{
+    s.addShape(p.ShapeType.rect,{x:0.8,y:yLine,w:11.7,h:0.05,fill:{color:"2A4A57"}});
+    [["US",D.us,TEAL],["VN",D.vn,TERRA],["HK",D.hk,GOLD]].forEach(([lab,v,c])=>{
+      const x=0.8+(pos(v)/100)*11.7-0.12;
+      s.addShape(p.ShapeType.ellipse,{x:x,y:yLine-0.11,w:0.28,h:0.28,fill:{color:c},line:{color:WHITE,width:1.5}});
+      s.addText(lab,{x:x-0.3,y:yLine+0.19,w:0.9,h:0.25,fontSize:9,color:CD,align:"center",fontFace:"Arial"});
+    });
+    s.addText(d.left,{x:0.8,y:yLine+0.25,w:3,h:0.25,fontSize:10,color:MUTE,fontFace:"Arial"});
+    s.addText(d.right,{x:9.5,y:yLine+0.25,w:3,h:0.25,fontSize:10,color:MUTE,align:"right",fontFace:"Arial"});
+  };
+  const blk=(s,title,body,x,y,w,h,c)=>{
+    s.addText(title.toUpperCase(),{x:x,y:y,w:w,h:0.3,fontSize:11,bold:true,color:c,charSpacing:1,fontFace:"Arial"});
+    s.addText(body||"[ pending ]",{x:x,y:y+0.35,w:w,h:h,fontSize:12,color:EA,fontFace:"Arial",valign:"top"});
+  };
+  return {C,drawScale,blk};
+}
+
+// add one dimension's slides (2 each; Communicating also 2) to deck p
+function addDimSlides(p,d,D,h){
+  const {C,drawScale,blk}=h; const {NAVY,TEAL,TERRA,GOLD,MUTE,WHITE,CD,EA,WATER}=C;
+  if(d.schema==="communicating"){ pptxComm(p,d,D,C,drawScale,blk); return; }
+  if(d.schema==="standard"){ pptxStandard(p,d,D,C,drawScale,blk); return; }
+  // SLIDE A
+  let s=p.addSlide(); s.background={color:NAVY};
+  s.addText(`GROUP ${d.n} · THE CULTURE MAP`,{x:0.6,y:0.4,w:12,h:0.3,fontSize:11,bold:true,color:GOLD,charSpacing:3,fontFace:"Arial"});
+  s.addText(d.name,{x:0.55,y:0.7,w:12,h:0.8,fontSize:36,bold:true,color:WHITE,fontFace:"Georgia"});
+  s.addText(`${d.left}  ↔  ${d.right}`,{x:0.6,y:1.5,w:12,h:0.4,fontSize:15,italic:true,color:CD,fontFace:"Georgia"});
+  s.addText(D.definition||"[ definition pending ]",{x:0.6,y:2.0,w:12.1,h:0.9,fontSize:13,color:EA,fontFace:"Arial",valign:"top"});
+  drawScale(s,d,D,3.25);
+  s.addText(d.message,{x:0.6,y:3.95,w:12.1,h:0.7,fontSize:12,italic:true,color:CD,fontFace:"Georgia"});
+  const col=[["US reads",D.usAct,TEAL],["Vietnam means",D.vnAct,TERRA],["Hong Kong reads",D.hkAct,GOLD]];
+  col.forEach((c,i)=>{ const x=0.6+i*4.07;
+    s.addText(c[0].toUpperCase(),{x:x,y:4.8,w:3.9,h:0.3,fontSize:11,bold:true,color:c[2],fontFace:"Arial",charSpacing:1});
+    s.addText(c[1]||"[ pending ]",{x:x,y:5.15,w:3.9,h:1.8,fontSize:11,color:EA,fontFace:"Arial",valign:"top"});
+  });
+  // SLIDE B
+  let s2=p.addSlide(); s2.background={color:NAVY};
+  s2.addText(`GROUP ${d.n} · ${d.name.toUpperCase()} · ACROSS CULTURES`,{x:0.6,y:0.4,w:12,h:0.3,fontSize:11,bold:true,color:GOLD,charSpacing:2,fontFace:"Arial"});
+  s2.addText("Where it collides — and what works",{x:0.55,y:0.75,w:12,h:0.7,fontSize:28,bold:true,color:WHITE,fontFace:"Georgia"});
+  s2.addShape(p.ShapeType.roundRect,{x:0.6,y:1.7,w:12.1,h:1.9,fill:{color:WATER},rectRadius:0.08});
+  s2.addText("MISINTERPRETATIONS",{x:0.9,y:1.9,w:11,h:0.3,fontSize:11,bold:true,color:GOLD,charSpacing:1,fontFace:"Arial"});
+  s2.addText(D.friction||"[ pending ]",{x:0.9,y:2.25,w:11.5,h:1.25,fontSize:13,color:EA,fontFace:"Arial",valign:"top"});
+  s2.addText("BEST CROSS-CULTURAL RESPONSE",{x:0.6,y:3.95,w:6,h:0.3,fontSize:11,bold:true,color:TERRA,charSpacing:1,fontFace:"Arial"});
+  s2.addText(D.response||"[ pending ]",{x:0.6,y:4.3,w:5.9,h:2,fontSize:12,color:EA,fontFace:"Arial",valign:"top"});
+  s2.addText("WATCH OUT FOR · VIETNAM & HONG KONG",{x:6.8,y:3.95,w:6,h:0.3,fontSize:11,bold:true,color:GOLD,charSpacing:1,fontFace:"Arial"});
+  s2.addText(D.watchOut||"[ pending ]",{x:6.8,y:4.3,w:5.9,h:2,fontSize:12,color:EA,fontFace:"Arial",valign:"top"});
+  s2.addText("Teaching approximations of Erin Meyer's Culture Map, not measured data.",{x:0.6,y:6.6,w:12,h:0.3,fontSize:10,italic:true,color:MUTE,fontFace:"Arial"});
+}
+
+function pptxStandard(p,d,D,C,drawScale,blk){
+  const {NAVY,TEAL,TERRA,GOLD,MUTE,WHITE,CD,EA,WATER}=C;
+  // SLIDE 1 — definition + poles + scale
+  let s=p.addSlide(); s.background={color:NAVY};
+  s.addText(`GROUP ${d.n} · THE CULTURE MAP`,{x:0.6,y:0.4,w:12,h:0.3,fontSize:11,bold:true,color:GOLD,charSpacing:3,fontFace:"Arial"});
+  s.addText(d.name,{x:0.55,y:0.7,w:12,h:0.8,fontSize:36,bold:true,color:WHITE,fontFace:"Georgia"});
+  s.addText(`${d.left}  ↔  ${d.right}`,{x:0.6,y:1.5,w:12,h:0.4,fontSize:15,italic:true,color:CD,fontFace:"Georgia"});
+  s.addText(D.definition||"[ definition pending ]",{x:0.6,y:2.0,w:12.1,h:0.7,fontSize:13,color:EA,fontFace:"Arial",valign:"top"});
+  blk(s,`${d.left} cultures`,D.defLeft,0.6,2.75,5.9,1.5,TEAL);
+  blk(s,`${d.right} cultures`,D.defRight,6.8,2.75,5.9,1.5,TERRA);
+  drawScale(s,d,D,5.6);
+  if(d.note){
+    s.addShape(p.ShapeType.rect,{x:0.6,y:6.2,w:0.06,h:0.85,fill:{color:GOLD}});
+    s.addText(d.note.label.toUpperCase(),{x:0.8,y:6.2,w:11.8,h:0.25,fontSize:10,bold:true,color:GOLD,charSpacing:1,fontFace:"Arial"});
+    s.addText(d.note.text + (d.note.linkText?`  (see ${d.note.linkText})`:""),{x:0.8,y:6.46,w:11.9,h:0.6,fontSize:10.5,color:CD,fontFace:"Arial",valign:"top"});
+  }
+  // SLIDE 2 — misreadings + best practice
+  let s2=p.addSlide(); s2.background={color:NAVY};
+  s2.addText(`GROUP ${d.n} · ${d.name.toUpperCase()} · ${d.trustlab?d.trustlab.label.toUpperCase():d.decode?d.decode.label.toUpperCase():d.scenario3?(d.scenario3.label.toUpperCase()):"ACROSS CULTURES"}`,{x:0.6,y:0.4,w:12,h:0.3,fontSize:11,bold:true,color:GOLD,charSpacing:2,fontFace:"Arial"});
+  s2.addText(d.trustlab?"Two diaries, one week":d.decode?(d.decode.title||"Reading rank on the ground"):d.scenario3?"Two ways to approach the same problem":"Where it gets misread — and what works",{x:0.55,y:0.75,w:12,h:0.7,fontSize:26,bold:true,color:WHITE,fontFace:"Georgia"});
+  if(d.trustlab){
+    s2.addText("The same consulting week in Hanoi, read two ways. The left diary is built only from the moves we rated as trust-building back home — so it skips what builds trust in Vietnam. The right is how our host lived that same week.",{x:0.6,y:1.45,w:12.1,h:0.7,fontSize:12,italic:true,color:CD,fontFace:"Georgia",valign:"top"});
+    blk(s2,"Our week, run on US trust logic",buildDiary(d,D),0.6,2.35,5.9,3.9,TEAL);
+    s2.addText(d.trustlab.counterLabel.toUpperCase(),{x:6.8,y:2.35,w:5.9,h:0.3,fontSize:11,bold:true,color:TERRA,charSpacing:1,fontFace:"Arial"});
+    s2.addText(D.bestPractice||"[ pending ]",{x:6.8,y:2.7,w:5.9,h:3.55,fontSize:12,color:EA,fontFace:"Arial",valign:"top"});
+  } else if(d.decode){
+    const dc=d.decode;
+    s2.addText(dc.slideIntro||dc.intro,{x:0.6,y:1.5,w:12.1,h:0.9,fontSize:13,italic:true,color:CD,fontFace:"Georgia",valign:"top"});
+    const decBox=(title,sub,body,x,c)=>{
+      s2.addText(title.toUpperCase(),{x:x,y:2.7,w:5.9,h:0.3,fontSize:11,bold:true,color:c,charSpacing:1,fontFace:"Arial"});
+      if(sub){ s2.addText(sub,{x:x,y:3.0,w:5.9,h:0.3,fontSize:10.5,italic:true,color:MUTE,fontFace:"Georgia"});
+        s2.addText(body||"[ pending ]",{x:x,y:3.4,w:5.9,h:2.85,fontSize:12,color:EA,fontFace:"Arial",valign:"top"}); }
+      else { s2.addText(body||"[ pending ]",{x:x,y:3.05,w:5.9,h:3.2,fontSize:12,color:EA,fontFace:"Arial",valign:"top"}); }
+    };
+    decBox(dc.q1label,dc.q1sub,D.misreadUs,0.6,TEAL);
+    decBox(dc.q2label,dc.q2sub,D.bestPractice,6.8,TERRA);
+  } else if(d.scenario3){
+    const sc=d.scenario3;
+    s2.addText(sc.prompt,{x:0.6,y:1.5,w:12.1,h:0.8,fontSize:12,italic:true,color:CD,fontFace:"Georgia",valign:"top"});
+    blk(s2,sc.q1label,D.misreadUs,0.6,2.45,5.9,1.5,TEAL);
+    blk(s2,sc.q2label,D.misreadThem,6.8,2.45,5.9,1.5,TERRA);
+    s2.addShape(p.ShapeType.roundRect,{x:0.6,y:4.55,w:12.1,h:1.85,fill:{color:WATER},rectRadius:0.08});
+    s2.addText(sc.q3label.toUpperCase(),{x:0.9,y:4.72,w:11,h:0.3,fontSize:11,bold:true,color:GOLD,charSpacing:1,fontFace:"Arial"});
+    s2.addText(D.bestPractice||"[ pending ]",{x:0.9,y:5.07,w:11.5,h:1.25,fontSize:13,color:EA,fontFace:"Arial",valign:"top"});
+  } else if(d.scenario){
+    blk(s2,"How they might misread us",D.misreadUs,0.6,1.7,5.9,1.25,GOLD);
+    blk(s2,"How we might misread them",D.misreadThem,6.8,1.7,5.9,1.25,TEAL);
+    s2.addShape(p.ShapeType.roundRect,{x:0.6,y:3.45,w:12.1,h:2.95,fill:{color:WATER},rectRadius:0.08});
+    s2.addText("HANDLING THE SCENARIO",{x:0.9,y:3.62,w:11,h:0.3,fontSize:11,bold:true,color:TERRA,charSpacing:1,fontFace:"Arial"});
+    s2.addText(d.scenario.prompt,{x:0.9,y:3.95,w:11.5,h:1.15,fontSize:12,italic:true,color:CD,fontFace:"Georgia",valign:"top"});
+    s2.addText(D.bestPractice||"[ pending ]",{x:0.9,y:5.15,w:11.5,h:1.1,fontSize:13,color:EA,fontFace:"Arial",valign:"top"});
+  } else {
+    blk(s2,"How they might misread us",D.misreadUs,0.6,1.8,5.9,1.9,GOLD);
+    blk(s2,"How we might misread them",D.misreadThem,6.8,1.8,5.9,1.9,TEAL);
+    s2.addShape(p.ShapeType.roundRect,{x:0.6,y:4.3,w:12.1,h:1.9,fill:{color:WATER},rectRadius:0.08});
+    s2.addText("BEST PRACTICES ABROAD",{x:0.9,y:4.5,w:11,h:0.3,fontSize:11,bold:true,color:TERRA,charSpacing:1,fontFace:"Arial"});
+    s2.addText(D.bestPractice||"[ pending ]",{x:0.9,y:4.85,w:11.5,h:1.25,fontSize:13,color:EA,fontFace:"Arial",valign:"top"});
+  }
+  s2.addText("Teaching approximations of Erin Meyer's Culture Map, not measured data.",{x:0.6,y:6.9,w:12,h:0.3,fontSize:10,italic:true,color:MUTE,fontFace:"Arial"});
+}
+
+function slug(str){ return String(str).replace(/[^a-z0-9]+/gi,"-").replace(/^-+|-+$/g,""); }
+
+// one group: just this group's slides
+async function downloadGroupPptx(n,btn){
+  const orig = btn ? btn.textContent : "";
+  if(btn){ btn.textContent="Building…"; btn.disabled=true; }
+  try{
+    await loadScriptOnce("https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js");
+    const d=dimByGroup(n); const D=formState[docKey(d)].data;
+    const p=new PptxGenJS(); p.defineLayout({name:"W",width:13.33,height:7.5}); p.layout="W";
+    const h=pptxHelpers(p);
+    addDimSlides(p,d,D,h);
+    await p.writeFile({fileName:`Group-${d.n}-${slug(d.name)}-Slides.pptx`});
+  }catch(e){ alert("Couldn't build the .pptx (need internet to load the library). "+e); }
+  finally{ if(btn){ btn.textContent=orig; btn.disabled=false; } }
+}
+
+function pptxComm(p,d,D,C,drawScale,blk){
+  const {NAVY,TEAL,TERRA,GOLD,MUTE,WHITE,CD,EA,WATER}=C;
+  // SLIDE 1 — definition + scale
+  let s=p.addSlide(); s.background={color:NAVY};
+  s.addText(`GROUP ${d.n} · THE CULTURE MAP`,{x:0.6,y:0.4,w:12,h:0.3,fontSize:11,bold:true,color:GOLD,charSpacing:3,fontFace:"Arial"});
+  s.addText(d.name,{x:0.55,y:0.7,w:12,h:0.8,fontSize:36,bold:true,color:WHITE,fontFace:"Georgia"});
+  s.addText(`${d.left}  ↔  ${d.right}`,{x:0.6,y:1.5,w:12,h:0.4,fontSize:15,italic:true,color:CD,fontFace:"Georgia"});
+  s.addText(D.definition||"[ definition pending ]",{x:0.6,y:2.0,w:12.1,h:0.7,fontSize:13,color:EA,fontFace:"Arial",valign:"top"});
+  blk(s,"Low-context cultures",D.defLow,0.6,2.75,5.9,1.5,TEAL);
+  blk(s,"High-context cultures",D.defHigh,6.8,2.75,5.9,1.5,TERRA);
+  drawScale(s,d,D,5.6);
+  // SLIDE 2 — watch-list table
+  let s2=p.addSlide(); s2.background={color:NAVY};
+  s2.addText(`GROUP ${d.n} · ${d.name.toUpperCase()} · READING WHAT ISN'T SAID`,{x:0.6,y:0.35,w:12,h:0.3,fontSize:11,bold:true,color:GOLD,charSpacing:2,fontFace:"Arial"});
+  s2.addText("A watch-list for high-context signals",{x:0.55,y:0.66,w:12,h:0.5,fontSize:24,bold:true,color:WHITE,fontFace:"Georgia"});
+  const w=d.watchlist;
+  const hdrOpt={bold:true,color:WHITE,fontFace:"Arial",fontSize:11,fill:{color:"24414E"},valign:"middle"};
+  const cellBase={fontFace:"Arial",fontSize:12,valign:"top",color:EA,fill:{color:"1C3A47"}};
+  const header=[
+    {text:"The signal",options:{...hdrOpt,color:CD}},
+    {text:"What we'd assume",options:{...hdrOpt,color:"7FB8CC"}},
+    {text:"What it might mean in Vietnam",options:{...hdrOpt,color:"E89A78"}}
+  ];
+  const body=[0,1,2].map(i=>([
+    {text:w.signals[i],options:{...cellBase,color:CD}},
+    {text:D["w"+i+"_a"]||"[ ? ]",options:{...cellBase}},
+    {text:D["w"+i+"_b"]||"[ ? ]",options:{...cellBase}}
+  ]));
+  s2.addTable([header,...body],{x:0.5,y:1.35,w:12.33,colW:[4.93,3.7,3.7],
+    border:{type:"solid",color:"2A4A57",pt:1},margin:6,autoPage:false,rowH:[0.4,0.95,0.95,0.95]});
+  s2.addShape(p.ShapeType.roundRect,{x:0.5,y:5.3,w:12.33,h:1.35,fill:{color:WATER},rectRadius:0.06});
+  s2.addText(`IN HONG KONG · ${(D.hkPick||"[ pick pending ]").toUpperCase()}`,{x:0.75,y:5.45,w:11.8,h:0.3,fontSize:11,bold:true,color:GOLD,charSpacing:1,fontFace:"Arial"});
+  s2.addText(D.hkWhy||"[ pending ]",{x:0.75,y:5.78,w:11.8,h:0.8,fontSize:12,color:EA,fontFace:"Arial",valign:"top"});
+  s2.addText("Teaching approximations of Erin Meyer's Culture Map, not measured data.",{x:0.5,y:6.95,w:12,h:0.3,fontSize:9,italic:true,color:MUTE,fontFace:"Arial"});
+}
+
+// patch form router to track current group
+const _origRenderForm = renderForm;
+renderForm = function(n){ CURRENT_GROUP=n; _origRenderForm(n); };
+
+// ---------- boot ----------
+(async function(){
+  await Store.init();
+  route();
+})();
+</script>
+</body>
+</html>
